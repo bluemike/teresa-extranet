@@ -1,0 +1,7 @@
+node_modules/
+frontend/dist/
+backend/build/
+backend/.gradle/
+backend/src/main/resources/static/
+.env
+*.log

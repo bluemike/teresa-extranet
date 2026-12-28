@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: teresa-extranet
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/extranet}
+    username: ${DATABASE_USER:extranet}
+    password: ${DATABASE_PASSWORD:extranet}
+    hikari:
+      maximum-pool-size: 10
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      enabled: false
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-message: always
+    include-stacktrace: never
+  servlet:
+    session:
+      timeout: 12h
+      cookie:
+        name: EXTRANET_SESSION
+        http-only: true
+        secure: ${EXTRANET_SECURE_COOKIE:true}
+        same-site: lax
+  max-http-request-header-size: 16KB
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+extranet:
+  entra-client-id: ${EXTRANET_ENTRA_CLIENT_ID:}
+  ayanta-tenant-id: ${EXTRANET_AYANTA_TENANT_ID:}
+  ayanta-domains: ${EXTRANET_AYANTA_DOMAINS:ayanta.ch}
+  admin-email: ${EXTRANET_ADMIN_EMAIL:}
+  admin-name: ${EXTRANET_ADMIN_NAME:Admin}
+  demo-daten: ${EXTRANET_DEMO_DATEN:false}
+  basis-url: ${EXTRANET_BASIS_URL:http://localhost:8080}
