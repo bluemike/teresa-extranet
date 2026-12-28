@@ -1,0 +1,39 @@
+schema: spec-driven
+
+context: |
+  Language: de
+  All artifacts must be written in de.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Projekt: TERESA Extranet der Ayanta AG. Gemeinsamer Projektbereich fuer Ayanta und Kunden
+  (zuerst LUPS, dann CERENEO) mit verschachtelten Seiten, Editor im Confluence-Stil, Vorlagen,
+  Pendenzen und Benutzerverwaltung. Eigenentwicklung ohne Abo-Kosten.
+  Stack: React 19 + TypeScript + Vite + Tiptap 3 (MIT) im Frontend; Java 21 + Spring Boot 4
+  + Spring Security (OAuth2 Client) + JdbcClient im Backend; PostgreSQL 16 mit Flyway.
+  Ein Docker-Container, Azure Container Apps (Umgebung cae-ayanta, Switzerland North).
+  Regeln: keine Patientendaten im Extranet; Texte in der Oberflaeche auf Deutsch (Schweiz,
+  kein scharfes S); keine Geviertstriche; "TERESA" in Grossbuchstaben.
+  Lizenzen: nur freie Bausteine (MIT/Apache); kein Tiptap Pro, kein BlockNote XL (GPL).
+skillsScope: project
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

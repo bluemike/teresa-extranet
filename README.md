@@ -67,3 +67,5 @@ Entwicklung mit Hot Reload: Backend wie oben starten, dann `cd frontend && npm r
 * Keine Dateianhänge und keine Benachrichtigungen (Etappe 2).
 
 Deployment auf Azure: [docs/deploy-azure.md](docs/deploy-azure.md).
+
+Spezifikation: [openspec/specs/](openspec/specs/) (OpenSpec, 9 Fähigkeiten). Änderungen laufen als Vorschlag unter `openspec/changes/` (z.B. mit `/openspec-propose` in Claude Code) und werden nach Umsetzung archiviert.
