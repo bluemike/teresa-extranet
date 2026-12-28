@@ -1,22 +1,28 @@
 # Deployment auf Azure (Vorschlag)
 
-Ziel: `https://extranet.ayanta.ch`, Region Switzerland North, gleiche Umgebung wie teresa.ayanta.ch.
+Ziel: `https://extranet.ayanta.ch`, Region Switzerland North, in einer neuen, neutralen Umgebung `cae-ayanta`
+(die alte digTwin-Umgebung wird nicht mehr verwendet; Azure erlaubt kein Umbenennen).
 
 | Baustein | Wahl | Kosten ca. pro Monat |
 |---|---|---|
-| App | Azure Container App `ca-teresa-extranet` in der bestehenden Umgebung `cae-digtwin`, 0.5 vCPU / 1 GiB, genau 1 Instanz | CHF 15 bis 25 |
+| App | Azure Container App `ca-teresa-extranet` in der Umgebung `cae-ayanta`, 0.5 vCPU / 1 GiB, genau 1 Instanz | CHF 15 bis 25 |
 | Datenbank | Azure Database for PostgreSQL Flexible Server, Burstable B1ms, 32 GB, Backup 7 Tage | CHF 15 bis 20 |
-| Image | bestehende Registry `acrdigtwinvvr1i` | 0 |
+| Image | neue Registry `acrayanta` (Basic) | ca. CHF 5 |
+| Umgebung | Container Apps Environment `cae-ayanta` (Consumption, ohne Grundgebühr) | 0 |
 | Zertifikat | Managed Certificate von Container Apps | 0 |
 
-Total etwa CHF 30 bis 50. Alles bleibt in der Schweiz.
+Total etwa CHF 35 bis 55. Alles bleibt in der Schweiz.
 
 Hinweis: Die Sitzungen liegen im Speicher der App. Darum genau 1 Instanz (min = max = 1). Für mehr Instanzen
 später Spring Session JDBC ergänzen.
 
-## 1. Ressourcengruppe und Datenbank
+## 1. Ressourcengruppe, Umgebung, Registry und Datenbank
 
 ```sh
+az group create -n rg-ayanta-apps -l switzerlandnorth
+az containerapp env create -g rg-ayanta-apps -n cae-ayanta -l switzerlandnorth
+az acr create -g rg-ayanta-apps -n acrayanta --sku Basic --admin-enabled false
+
 az group create -n rg-teresa-extranet -l switzerlandnorth
 
 az postgres flexible-server create -g rg-teresa-extranet -n psql-teresa-extranet \
@@ -32,7 +38,7 @@ az postgres flexible-server db create -g rg-teresa-extranet -s psql-teresa-extra
 ## 2. Image bauen
 
 ```sh
-az acr build -r acrdigtwinvvr1i -t teresa-extranet:v1 .
+az acr build -r acrayanta -t teresa-extranet:v1 .
 ```
 
 ## 3. Entra-App registrieren (einmal, im Ayanta-Tenant)
@@ -55,10 +61,10 @@ Danach in der Extranet-Verwaltung beim Kunden die Tenant-ID und die E-Mail-Domai
 ## 4. Container App anlegen
 
 ```sh
-ENV_ID=$(az containerapp env list --query "[?name=='cae-digtwin'].id" -o tsv)
+ENV_ID=$(az containerapp env list --query "[?name=='cae-ayanta'].id" -o tsv)
 
 az containerapp create -g rg-teresa-extranet -n ca-teresa-extranet --environment "$ENV_ID" \
-  --image acrdigtwinvvr1i.azurecr.io/teresa-extranet:v1 --registry-server acrdigtwinvvr1i.azurecr.io \
+  --image acrayanta.azurecr.io/teresa-extranet:v1 --registry-server acrayanta.azurecr.io \
   --target-port 8080 --ingress external --min-replicas 1 --max-replicas 1 --cpu 0.5 --memory 1Gi \
   --secrets db-pass='<starkes-passwort>' entra-secret='<geheimnis>' \
   --env-vars \
@@ -81,7 +87,7 @@ DNS für ayanta.ch liegt bei Metanet. Dort zwei Einträge ergänzen:
 | Typ | Name | Wert |
 |---|---|---|
 | CNAME | `extranet` | FQDN der Container App (`az containerapp show ... --query properties.configuration.ingress.fqdn`) |
-| TXT | `asuid.extranet` | Verifizierungs-ID der Umgebung (gleicher Wert wie bei `asuid.teresa`) |
+| TXT | `asuid.extranet` | Verifizierungs-ID der neuen Umgebung (`az containerapp env show -n cae-ayanta -g rg-ayanta-apps --query properties.customDomainConfiguration.customDomainVerificationId`) |
 
 ```sh
 az containerapp hostname add -g rg-teresa-extranet -n ca-teresa-extranet --hostname extranet.ayanta.ch
@@ -89,13 +95,14 @@ az containerapp hostname bind -g rg-teresa-extranet -n ca-teresa-extranet --host
   --environment "$ENV_ID" --validation-method CNAME
 ```
 
-Die bestehenden Einträge für teresa, www und asuid bleiben unverändert.
+Die bestehenden Einträge für teresa, www und asuid bleiben unverändert, solange die Websites noch in cae-digtwin laufen.
+Ziehen sie später nach cae-ayanta um, ändern sich die A-Records (neue statische IP) und die asuid-Werte.
 
 ## 6. Aktualisieren
 
 ```sh
-az acr build -r acrdigtwinvvr1i -t teresa-extranet:v2 .
-az containerapp update -g rg-teresa-extranet -n ca-teresa-extranet --image acrdigtwinvvr1i.azurecr.io/teresa-extranet:v2
+az acr build -r acrayanta -t teresa-extranet:v2 .
+az containerapp update -g rg-teresa-extranet -n ca-teresa-extranet --image acrayanta.azurecr.io/teresa-extranet:v2
 ```
 
 Flyway migriert die Datenbank beim Start. Rollback: vorheriges Image-Tag setzen (Migrationen sind nur additiv).
