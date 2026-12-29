@@ -86,6 +86,11 @@ public class BenutzerRepo {
                 .params(oid, name, rolle, id).update();
     }
 
+    public void aufEntraUmstellen(UUID id) {
+        db.sql("UPDATE benutzer SET anmeldung = 'ENTRA', passwort_hash = NULL, totp_secret = NULL, totp_aktiv = false, "
+                + "einladung_token = NULL, einladung_bis = NULL WHERE id = ?").param(id).update();
+    }
+
     public void sperren(UUID id, boolean gesperrt) {
         db.sql("UPDATE benutzer SET gesperrt = ? WHERE id = ?").params(gesperrt, id).update();
     }

@@ -44,9 +44,10 @@ public class AuthController {
     public Map<String, Object> start(@RequestBody Start in) {
         String email = in.email() == null ? "" : in.email().trim().toLowerCase();
         String domain = email.contains("@") ? email.substring(email.indexOf('@') + 1) : "";
+        // Ayanta-Adressen gehen bei aktivem Entra immer ueber Microsoft (auch ein frueheres lokales Konto)
+        if (cfg.entraAktiv() && cfg.ayantaDomainListe().contains(domain)) return entra(email, "Ayanta AG");
         var lokal = benutzer.byEmail(email).filter(b -> "LOKAL".equals(b.anmeldung()));
         if (lokal.isEmpty() && cfg.entraAktiv()) {
-            if (cfg.ayantaDomainListe().contains(domain)) return entra(email, "Ayanta AG");
             var k = kunden.byDomain(domain);
             if (k.isPresent()) return entra(email, k.get().name());
         }

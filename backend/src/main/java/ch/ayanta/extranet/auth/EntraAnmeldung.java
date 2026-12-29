@@ -73,6 +73,15 @@ public class EntraAnmeldung implements AuthenticationSuccessHandler, Authenticat
                 fehler(req, res, "Dieses Konto ist kein Ayanta-Konto.");
                 return;
             }
+            if (b.gesperrt()) {
+                fehler(req, res, "Dieses Konto ist gesperrt.");
+                return;
+            }
+            // Frueheres lokales Konto: auf Entra umstellen, Passwort und Authenticator entfernen
+            if ("LOKAL".equals(b.anmeldung())) {
+                benutzer.aufEntraUmstellen(b.id());
+                protokoll.log(b.id(), null, "Auf Entra umgestellt", email);
+            }
             benutzer.entraDaten(b.id(), oid, name, null);
         } else {
             Kunde k = kunden.byTenant(tid).orElse(null);

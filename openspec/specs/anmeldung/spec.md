@@ -12,6 +12,14 @@ Das System SHALL nach Eingabe der E-Mail-Adresse den Anmeldeweg bestimmen: Entra
 - **WHEN** eine Person eine Adresse mit einer Ayanta-Domain eingibt und Entra konfiguriert ist
 - **THEN** zeigt das System «Mit Microsoft anmelden» und leitet mit login_hint zu Microsoft weiter
 
+#### Scenario: Frueheres lokales Ayanta-Konto
+- **WHEN** eine Ayanta-Person mit lokalem Konto sich nach Aktivierung von Entra zum ersten Mal mit Microsoft anmeldet
+- **THEN** stellt das System das Konto auf Entra um, entfernt Passwort und Authenticator-Geheimnis und behaelt Rolle und Zuteilungen
+
+#### Scenario: Gesperrtes Ayanta-Konto
+- **WHEN** sich eine gesperrte Ayanta-Person mit Microsoft anmeldet
+- **THEN** verweigert das System den Zugang
+
 #### Scenario: Kunde mit Entra-Tenant
 - **WHEN** die Domain der Adresse bei einem Kunden mit Entra-Tenant-ID hinterlegt ist
 - **THEN** zeigt das System den Namen der Organisation und leitet zu Microsoft weiter
