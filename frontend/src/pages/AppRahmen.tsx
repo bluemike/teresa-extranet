@@ -25,6 +25,10 @@ export default function AppRahmen() {
 }
 
 function KeinZugang() {
+  const ich = useIch()
+  if (ich.admin) return <><Kopfleiste /><div className="seite-breit"><h1>Noch kein Projekt</h1>
+    <p>Legen Sie in der Verwaltung den ersten Kunden an. Danach erscheint sein Projekt hier, und Sie können Seiten anlegen.</p>
+    <div><Link className="btn primaer" to="/verwaltung">Zur Verwaltung</Link></div></div></>
   return <><Kopfleiste /><div className="seite-breit"><h1>Noch kein Zugang</h1><p>Ihrem Konto ist noch kein Projekt zugeteilt. Bitte melden Sie sich bei Ihrer Ansprechperson bei Ayanta.</p></div></>
 }
 

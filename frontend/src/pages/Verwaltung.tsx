@@ -11,6 +11,7 @@ const STATUS_FARBE: Record<string, [string, string]> = { AKTIV: ['var(--sage-2)'
 export default function Verwaltung() {
   const [kunden, setKunden] = useState<KundeA[]>([])
   const [wahl, setWahl] = useState<string>('AYANTA')
+  const [neuerKunde, setNeuerKunde] = useState(false)
   const laden = () => api<KundeA[]>('/api/admin/kunden').then(setKunden)
   useEffect(() => { document.title = 'Verwaltung · TERESA Extranet'; laden() }, [])
   return (
@@ -25,7 +26,8 @@ export default function Verwaltung() {
         </nav>
         <div className="seite-breit" style={{ flex: 1, margin: 0 }}>
           {wahl === 'AYANTA' && <Ayanta kunden={kunden} />}
-          {wahl === 'NEU' && <KundeForm onGespeichert={id => { laden(); setWahl(id) }} />}
+          {wahl === 'NEU' && <KundeForm onGespeichert={id => { laden(); setWahl(id); setNeuerKunde(true) }} />}
+          {neuerKunde && wahl !== 'NEU' && wahl !== 'AYANTA' && <div className="callout entscheid" style={{ alignItems: 'center' }}><span className="symbol">✓</span><div style={{ flex: 1 }}>Kunde angelegt. Sein Projekt steht jetzt für Seiten bereit.</div><a className="btn klein" href={`/k/${wahl}`}>Zum Projekt</a></div>}
           {kunden.filter(k => k.id === wahl).map(k => <KundeAnsicht key={k.id} kunde={k} onGeaendert={laden} />)}
         </div>
       </div>
