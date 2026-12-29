@@ -4,6 +4,7 @@ import { api, Ich } from '../api'
 import Marke from '../components/Marke'
 import Projekt from './Projekt'
 import Verwaltung from './Verwaltung'
+import Einstellungen from './Einstellungen'
 
 export const IchKontext = createContext<Ich>(null as any)
 export const useIch = () => useContext(IchKontext)
@@ -17,6 +18,7 @@ export default function AppRahmen() {
       <Routes>
         <Route path="/" element={ich.kunden.length ? <Navigate to={`/k/${ich.kunden[0].id}`} replace /> : <KeinZugang />} />
         <Route path="/k/:kundeId/*" element={<Projekt />} />
+ <Route path="/einstellungen" element={<Einstellungen />} />
         <Route path="/verwaltung" element={ich.admin ? <Verwaltung /> : <Navigate to="/" />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
@@ -50,7 +52,7 @@ export function Kopfleiste({ suche }: { suche?: (q: string) => void }) {
       {suche && <input type="search" placeholder="Seiten durchsuchen" aria-label="Seiten durchsuchen" onKeyDown={e => { if (e.key === 'Enter') suche((e.target as HTMLInputElement).value) }} />}
       <div className="rechts">
         {ich.admin && <Link to="/verwaltung">Verwaltung</Link>}
-        <span>{ich.name}</span>
+        <Link to="/einstellungen" title="Benachrichtigungen und beobachtete Seiten">{ich.name}</Link>
         <button className="link" onClick={abmelden}>Abmelden</button>
       </div>
     </header>

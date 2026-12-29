@@ -4,6 +4,7 @@ import StarterKit from '@tiptap/starter-kit'
 import { TableKit } from '@tiptap/extension-table'
 import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { Placeholder } from '@tiptap/extensions'
+import Image from '@tiptap/extension-image'
 import { Callout, Datum, Erwaehnung, Status } from './knoten'
 
 type Eintrag = { titel: string; info: string; tun: (e: TEditor) => void }
@@ -25,12 +26,14 @@ export const BLOECKE: Eintrag[] = [
   { titel: 'Nummerierte Liste', info: '1., 2., 3.', tun: e => e.chain().focus().toggleOrderedList().run() },
   { titel: 'Zitat', info: 'Zitat oder Auszug', tun: e => e.chain().focus().toggleBlockquote().run() },
   { titel: 'Trennlinie', info: 'Horizontale Linie', tun: e => e.chain().focus().setHorizontalRule().run() },
+  { titel: 'Datei oder Bild', info: 'Hochladen als Anhang', tun: () => document.getElementById('anhang-waehlen')?.click() },
 ]
 
 type Menue = { art: '/' | '@'; abfrage: string; von: number; bis: number; x: number; y: number }
 
-export default function Editor({ inhalt, bearbeitbar, personen, onAenderung }: {
+export default function Editor({ inhalt, bearbeitbar, personen, onAenderung, onDateien, editorRef }: {
   inhalt: any; bearbeitbar: boolean; personen: { id: string; name: string }[]; onAenderung: (json: any) => void
+  onDateien?: (dateien: File[]) => void; editorRef?: { current: TEditor | null }
 }) {
   const [menue, setMenue] = useState<Menue | null>(null)
   const [wahl, setWahl] = useState(0)
@@ -46,6 +49,7 @@ export default function Editor({ inhalt, bearbeitbar, personen, onAenderung }: {
       TaskList, TaskItem.configure({ nested: true }),
       Placeholder.configure({ placeholder: 'Schreiben Sie los oder tippen Sie «/» für Tabellen, Aufgaben, Datum und mehr.' }),
       Datum, Status, Erwaehnung, Callout,
+      Image.configure({ inline: false, allowBase64: false }),
     ],
     content: inhalt,
     onCreate: ({ editor }) => { basis.current = JSON.stringify(editor.getJSON()) },
@@ -57,6 +61,17 @@ export default function Editor({ inhalt, bearbeitbar, personen, onAenderung }: {
     },
     onSelectionUpdate: ({ editor }) => pruefeMenue(editor),
     editorProps: {
+      // Dateien in den Text ziehen oder einfuegen: als Anhang hochladen (Bilder erscheinen im Text)
+      handleDrop: (_v, ev) => {
+        const f = Array.from((ev as DragEvent).dataTransfer?.files ?? [])
+        if (!f.length || !onDateien) return false
+        ev.preventDefault(); onDateien(f); return true
+      },
+      handlePaste: (_v, ev) => {
+        const f = Array.from(ev.clipboardData?.files ?? [])
+        if (!f.length || !onDateien) return false
+        ev.preventDefault(); onDateien(f); return true
+      },
       handleKeyDown: (_view, ev) => {
         const z = zustand.current
         if (!z.menue || z.eintraege.length === 0) return false
@@ -70,6 +85,7 @@ export default function Editor({ inhalt, bearbeitbar, personen, onAenderung }: {
   })
 
   useEffect(() => { editor?.setEditable(bearbeitbar) }, [editor, bearbeitbar])
+  useEffect(() => { if (editorRef) editorRef.current = editor }, [editor, editorRef])
 
   function pruefeMenue(e: TEditor) {
     const { from, empty } = e.state.selection
@@ -117,6 +133,7 @@ export default function Editor({ inhalt, bearbeitbar, personen, onAenderung }: {
           <button aria-label="Erwähnung" onClick={() => editor.chain().focus().insertContent(' @').run()}>@</button>
           <button onClick={() => editor.chain().focus().wrapIn('callout', { art: 'info' }).run()}>Info</button>
           <button onClick={() => editor.chain().focus().wrapIn('callout', { art: 'entscheid' }).run()}>Entscheid</button>
+          {onDateien && <button aria-label="Datei oder Bild anhängen" onClick={() => document.getElementById('anhang-waehlen')?.click()}>Datei</button>}
           {editor.isActive('table') && <>
             <span className="trenner" />
             <button onClick={() => editor.chain().focus().addRowAfter().run()}>+ Zeile</button>

@@ -23,9 +23,12 @@ public class AdminController {
     private final Zugriff zugriff;
     private final Protokoll protokoll;
     private final Einstellungen cfg;
+    private final ch.ayanta.extranet.meldung.MailVersand mail;
     private static final SecureRandom RNG = new SecureRandom();
 
-    public AdminController(KundeRepo kunden, BenutzerRepo benutzer, Zugriff zugriff, Protokoll protokoll, Einstellungen cfg) {
+    public AdminController(KundeRepo kunden, BenutzerRepo benutzer, Zugriff zugriff, Protokoll protokoll, Einstellungen cfg,
+                           ch.ayanta.extranet.meldung.MailVersand mail) {
+        this.mail = mail;
         this.kunden = kunden;
         this.benutzer = benutzer;
         this.zugriff = zugriff;
@@ -139,9 +142,21 @@ public class AdminController {
         UUID id = benutzer.anlegen(email, name, typ, kundeId, rolle, "LOKAL", token, Instant.now().plus(7, ChronoUnit.DAYS),
                 "DRITTE".equals(typ) ? in.zugangBis() : null);
         protokoll.log(u.id(), kundeId, "Eingeladen", name + " (" + rolle + ")");
-        String basis = cfg.basisUrl() == null ? "" : cfg.basisUrl();
-        // Prototyp: Link wird angezeigt statt per E-Mail versendet
-        return Map.of("id", id, "link", basis + "/einladung/" + token);
+        String basis = cfg.basisUrl() == null ? "" : cfg.basisUrl().replaceAll("/$", "");
+        String link = basis + "/einladung/" + token;
+        String bereich = "AYANTA".equals(typ) ? "Ayanta" : kunden.byId(kundeId).map(Kunde::name).orElse("");
+        String html = "<p style=\"margin:0 0 12px\">Guten Tag " + ch.ayanta.extranet.meldung.MailVersand.esc(name) + "</p>"
+                + "<p style=\"margin:0 0 12px\">" + ch.ayanta.extranet.meldung.MailVersand.esc(u.name())
+                + " hat Sie ins TERESA-Extranet eingeladen" + (bereich.isEmpty() ? "" : " (Bereich " + ch.ayanta.extranet.meldung.MailVersand.esc(bereich) + ")")
+                + ". Dort arbeiten Kunden und Ayanta gemeinsam an Sitzungen, Pendenzen und Dokumentation.</p>"
+                + "<p style=\"margin:0 0 12px\">Sie richten Ihr Konto in zwei Schritten ein: Passwort festlegen und eine Authenticator-App verbinden (z.B. Microsoft Authenticator).</p>"
+                + ch.ayanta.extranet.meldung.MailVersand.knopf("Konto einrichten", link)
+                + "<p style=\"margin:0;color:#5B6352;font-size:13px\">Der Link gilt 7 Tage und nur für Sie.</p>";
+        boolean versendet = mail.senden(email, "Einladung ins TERESA-Extranet",
+                ch.ayanta.extranet.meldung.MailVersand.rahmen("Einladung ins TERESA-Extranet", html,
+                        "Diese Einladung wurde über das TERESA-Extranet der Ayanta AG verschickt."));
+        if (versendet) protokoll.log(u.id(), kundeId, "Einladung verschickt", email);
+        return Map.of("id", id, "link", link, "mailVersendet", versendet);
     }
 
     @PutMapping("/personen/{id}")

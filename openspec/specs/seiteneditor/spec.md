@@ -6,7 +6,7 @@ Seiten werden direkt im Browser im Confluence-Stil bearbeitet, mit Bausteinen fu
 ## Requirements
 
 ### Requirement: Formatierung und Bausteine
-Der Editor SHALL Ueberschriften, Fett, Kursiv, Listen, nummerierte Listen, Zitate, Trennlinien, Links, Tabellen, Aufgabenlisten mit Checkboxen, Datum, Status, Erwaehnungen und Hinweiskaesten (Info, Warnung, Entscheid) anbieten.
+Der Editor SHALL Ueberschriften, Fett, Kursiv, Listen, nummerierte Listen, Zitate, Trennlinien, Links, Tabellen, Aufgabenlisten mit Checkboxen, Datum, Status, Erwaehnungen und Hinweiskaesten (Info, Warnung, Entscheid) sowie Bilder und Dateien als Anhang (siehe anhaenge) anbieten.
 
 #### Scenario: Werkzeugleiste
 - **WHEN** eine Person mit Schreibrecht eine Seite bearbeitet

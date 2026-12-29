@@ -33,3 +33,19 @@ export const datumCH = (iso: string) => {
   return `${t}.${m}.${j}`
 }
 export const zeitCH = (iso: string) => iso ? new Date(iso).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' }) : ''
+
+/** Datei als Anhang einer Seite hochladen (multipart, mit Pflicht-Header). */
+export async function hochladen(seiteId: string, datei: File): Promise<Anhang> {
+  const fd = new FormData()
+  fd.append('datei', datei)
+  const res = await fetch(`/api/seiten/${seiteId}/anhaenge`, { method: 'POST', credentials: 'same-origin', headers: { 'X-Extranet': '1' }, body: fd })
+  if (!res.ok) {
+    let text = res.status === 413 ? 'Die Datei ist zu gross (höchstens 20 MB).' : 'Hochladen fehlgeschlagen (' + res.status + ').'
+    try { const j = await res.json(); if (j.message) text = j.message } catch { /* leer */ }
+    throw new ApiError(res.status, text)
+  }
+  return res.json()
+}
+
+export type Anhang = { id: string; name: string; typ: string; groesse: number; erstellt?: string; von?: string; bild: boolean; url?: string }
+export const groesse = (b: number) => b < 1024 ? `${b} B` : b < 1024 * 1024 ? `${Math.round(b / 1024)} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`

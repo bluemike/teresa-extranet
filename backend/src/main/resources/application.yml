@@ -11,7 +11,9 @@ spring:
     enabled: true
   servlet:
     multipart:
-      enabled: false
+      enabled: true
+      max-file-size: 20MB
+      max-request-size: 21MB
 server:
   port: ${PORT:8080}
   forward-headers-strategy: framework
@@ -40,3 +42,5 @@ extranet:
   admin-name: ${EXTRANET_ADMIN_NAME:Admin}
   demo-daten: ${EXTRANET_DEMO_DATEN:false}
   basis-url: ${EXTRANET_BASIS_URL:http://localhost:8080}
+  mail-absender: ${EXTRANET_MAIL_ABSENDER:}
+  mail-verzoegerung-minuten: ${EXTRANET_MAIL_VERZOEGERUNG:10}

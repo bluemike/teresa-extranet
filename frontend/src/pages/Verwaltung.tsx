@@ -149,12 +149,12 @@ function KundeForm({ kunde, onGespeichert }: { kunde?: KundeA; onGespeichert: (i
 
 function Einladen({ typ, kunde, onClose }: { typ: 'AYANTA' | 'KUNDE'; kunde?: KundeA; onClose: () => void }) {
   const [f, setF] = useState({ name: '', email: '', typ: typ as string, rolle: typ === 'AYANTA' ? 'EDITOR' : 'EDITOR', zugangBis: '' })
-  const [link, setLink] = useState(''); const [fehler, setFehler] = useState('')
+  const [link, setLink] = useState(''); const [fehler, setFehler] = useState(''); const [perMail, setPerMail] = useState(false)
   async function senden(e: FormEvent) {
     e.preventDefault(); setFehler('')
     try {
       const r = await api('/api/admin/einladungen', { method: 'POST', body: { ...f, kundeId: kunde?.id, zugangBis: f.zugangBis || null } })
-      setLink(r.link.startsWith('http') ? r.link : window.location.origin + r.link)
+      setLink(r.link.startsWith('http') ? r.link : window.location.origin + r.link); setPerMail(!!r.mailVersendet)
     } catch (err: any) { setFehler(err.message) }
   }
   return (
@@ -163,7 +163,7 @@ function Einladen({ typ, kunde, onClose }: { typ: 'AYANTA' | 'KUNDE'; kunde?: Ku
         <h2 id="ei-t">Person einladen{kunde && ` · ${kunde.name}`}</h2>
         {fehler && <div className="fehler">{fehler}</div>}
         {link ? <>
-          <div className="callout entscheid"><span className="symbol">✓</span><div>Einladung erstellt. Im Prototyp wird keine E-Mail verschickt: Senden Sie diesen Link selbst. Er ist 7 Tage gültig.</div></div>
+          <div className="callout entscheid"><span className="symbol">✓</span><div>{perMail ? `Einladung per E-Mail an ${f.email} verschickt. Der Link gilt 7 Tage, hier zur Sicherheit auch zum Kopieren.` : 'Einladung erstellt. Der E-Mail-Versand ist nicht eingerichtet: Senden Sie diesen Link selbst. Er ist 7 Tage gültig.'}</div></div>
           <input readOnly value={link} onFocus={e => e.target.select()} style={{ height: 44, border: '1px solid #C9D1BE', borderRadius: 8, padding: '0 12px' }} />
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}><button type="button" className="btn" onClick={() => navigator.clipboard.writeText(link)}>Link kopieren</button><button type="button" className="btn primaer" onClick={onClose}>Fertig</button></div>
         </> : <>

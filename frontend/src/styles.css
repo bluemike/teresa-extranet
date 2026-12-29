@@ -137,3 +137,15 @@ button { cursor: pointer; }
 .raster2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
 @media (max-width: 760px) { .inhalt { padding: 16px; } .seitenrand { display: none; } .seitenleiste { flex-basis: 100%; } }
 .tiptap td p, .tiptap th p { margin: 0; }
+.tiptap img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--linie-2); margin: 8px 0; }
+.tiptap img.ProseMirror-selectednode { outline: 2px solid var(--olive); }
+.anhaenge { margin-top: 32px; border-top: 1px solid var(--linie); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.anhaenge.ziel { outline: 2px dashed var(--olive); outline-offset: 6px; border-radius: 8px; }
+.anhang { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 6px 8px; border-radius: 8px; flex-wrap: wrap; }
+.anhang:hover { background: var(--sage); }
+.anhang .symbol { width: 34px; height: 34px; border-radius: 6px; background: var(--sage-2); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--olive); flex: none; overflow: hidden; }
+.anhang .symbol img { width: 100%; height: 100%; object-fit: cover; }
+.anhang a { color: var(--text); font-weight: 500; }
+.anhang .aktionen { margin-left: auto; display: flex; gap: 4px; }
+.beobachten { border: 1px solid var(--linie); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.beobachten.an { background: var(--sage); border-color: #C9D1BE; }

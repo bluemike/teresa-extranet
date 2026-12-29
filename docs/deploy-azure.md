@@ -98,6 +98,22 @@ az containerapp hostname bind -g rg-teresa-extranet -n ca-teresa-extranet --host
 Die bestehenden Einträge für teresa, www und asuid bleiben unverändert, solange die Websites noch in cae-digtwin laufen.
 Ziehen sie später nach cae-ayanta um, ändern sich die A-Records (neue statische IP) und die asuid-Werte.
 
+## 5b. E-Mail-Versand (Einladungen, Benachrichtigungen)
+
+1. Microsoft 365 Admin Center: freigegebenes Postfach `extranet@ayanta.ch` anlegen (Anzeigename «TERESA Extranet», keine Lizenz nötig).
+2. Der Entra-App «TERESA Extranet» das Senden **nur aus diesem Postfach** erlauben, mit RBAC für Anwendungen in Exchange Online
+   (keine mandantenweite Graph-Berechtigung Mail.Send erteilen):
+
+```powershell
+Connect-ExchangeOnline
+New-ServicePrincipal -AppId <client-id> -ObjectId <objekt-id-des-service-principals> -DisplayName "TERESA Extranet"
+New-ManagementScope -Name "Extranet-Postfach" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'extranet@ayanta.ch'"
+New-ManagementRoleAssignment -App <client-id> -Role "Application Mail.Send" -CustomResourceScope "Extranet-Postfach"
+Test-ServicePrincipalAuthorization -Identity <client-id> -Resource extranet@ayanta.ch
+```
+
+3. In der Container App `EXTRANET_MAIL_ABSENDER=extranet@ayanta.ch` setzen. Der Versand nutzt Client-ID und Secret der Entra-App.
+
 ## 6. Aktualisieren
 
 ```sh

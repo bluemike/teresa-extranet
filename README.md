@@ -58,13 +58,14 @@ Entwicklung mit Hot Reload: Backend wie oben starten, dann `cd frontend && npm r
 | `EXTRANET_ENTRA_CLIENT_ID`, `EXTRANET_ENTRA_CLIENT_SECRET` | Entra-App (leer = Entra aus) | leer |
 | `EXTRANET_AYANTA_TENANT_ID` | Tenant-ID von Ayanta | leer |
 | `EXTRANET_SECURE_COOKIE` | Cookie nur über HTTPS | `true` |
+| `EXTRANET_MAIL_ABSENDER` | Postfach für den Versand über Microsoft Graph, z.B. `extranet@ayanta.ch` (leer = kein Versand) | leer |
+| `EXTRANET_MAIL_VERZOEGERUNG` | Minuten Ruhe nach der letzten Änderung, bevor gemeldet wird | `10` |
 | `EXTRANET_DEMO_DATEN` | Beispielseiten LUPS/CERENEO beim ersten Start | `false` |
 
 ## Grenzen des Prototyps
 
-* Einladungen werden nicht per E-Mail verschickt; die Verwaltung zeigt den Link zum Weitergeben.
 * Gleichzeitiges Bearbeiten derselben Seite: der letzte Speicherstand gewinnt (Echtzeit mit Yjs/Hocuspocus ist Etappe 2).
-* Keine Dateianhänge und keine Benachrichtigungen (Etappe 2).
+* E-Mails (Einladungen, Benachrichtigungen) brauchen ein Absender-Postfach, siehe `docs/deploy-azure.md`. Ohne Absender zeigt die Verwaltung den Einladungslink zum Weitergeben. Für die Entwicklung legt `EXTRANET_MAIL_ORDNER=/tmp/mails` die Mails als HTML-Dateien ab.
 
 Deployment auf Azure: [docs/deploy-azure.md](docs/deploy-azure.md).
 

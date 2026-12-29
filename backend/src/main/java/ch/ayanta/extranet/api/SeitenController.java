@@ -2,6 +2,8 @@ package ch.ayanta.extranet.api;
 
 import ch.ayanta.extranet.auth.Sitzung;
 import ch.ayanta.extranet.domain.*;
+import ch.ayanta.extranet.meldung.MeldungRepo;
+import ch.ayanta.extranet.meldung.Meldungen;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,8 +20,13 @@ public class SeitenController {
     private final AufgabeRepo aufgaben;
     private final Zugriff zugriff;
     private final Protokoll protokoll;
+    private final Meldungen meldungen;
+    private final MeldungRepo beobachtung;
 
-    public SeitenController(SeiteRepo seiten, AufgabeRepo aufgaben, Zugriff zugriff, Protokoll protokoll) {
+    public SeitenController(SeiteRepo seiten, AufgabeRepo aufgaben, Zugriff zugriff, Protokoll protokoll,
+                            Meldungen meldungen, MeldungRepo beobachtung) {
+        this.meldungen = meldungen;
+        this.beobachtung = beobachtung;
         this.seiten = seiten;
         this.aufgaben = aufgaben;
         this.zugriff = zugriff;
@@ -81,6 +88,8 @@ public class SeitenController {
         UUID id = seiten.anlegen(kundeId, in.parentId(), titel, inhalt, intern, false, u.id());
         aufgaben.ersetzen(id, kundeId, Inhalt.aufgaben(Inhalt.lesen(inhalt)));
         seiten.version(id, titel, inhalt, u.id());
+        beobachtung.beobachten(u.id(), id, false); // eigene Seiten automatisch beobachten
+        meldungen.nachAenderung(u, id, Inhalt.LEER, inhalt, true);
         return Map.of("id", id);
     }
 
@@ -125,6 +134,7 @@ public class SeitenController {
         seiten.frischeVersion(id, u.id()).ifPresentOrElse(
                 v -> seiten.versionAktualisieren(v, titel, inhalt),
                 () -> seiten.version(id, titel, inhalt, u.id()));
+        meldungen.nachAenderung(u, id, s.inhalt(), inhalt, false);
         return Map.of("ok", true);
     }
 
@@ -173,6 +183,8 @@ public class SeitenController {
         boolean fremd = !ziel.equals(quelle.kundeId());
         UUID neu = kopiere(u, id, ziel, in.zielParentId(), in, fremd, true);
         protokoll.log(u.id(), ziel, "Seite kopiert", quelle.titel());
+        beobachtung.beobachten(u.id(), neu, false);
+        meldungen.nachAenderung(u, neu, Inhalt.LEER, seiten.byId(neu).orElseThrow().inhalt(), true);
         return Map.of("id", neu);
     }
 
@@ -220,10 +232,35 @@ public class SeitenController {
         seiten.speichern(sid, v.get("titel"), v.get("inhalt"), u.id());
         aufgaben.ersetzen(sid, s.kundeId(), Inhalt.aufgaben(Inhalt.lesen(v.get("inhalt"))));
         seiten.version(sid, v.get("titel"), v.get("inhalt"), u.id());
+        meldungen.nachAenderung(u, sid, s.inhalt(), v.get("inhalt"), false);
         return Map.of("ok", true);
     }
 
     /** Seite laden und Lesezugriff pruefen (inkl. interner Zweige); optional muss sie zum Kunden gehoeren. */
+    public record Beobachten(boolean mitUnterseiten) {}
+
+    @GetMapping("/seiten/{id}/beobachten")
+    public Map<String, Object> beobachtung(@PathVariable UUID id, HttpServletRequest req) {
+        Benutzer u = Sitzung.benutzer(req);
+        pruefeSeite(u, id, null);
+        return beobachtung.status(u.id(), id);
+    }
+
+    @PutMapping("/seiten/{id}/beobachten")
+    public Map<String, Object> beobachten(@PathVariable UUID id, @RequestBody Beobachten in, HttpServletRequest req) {
+        Benutzer u = Sitzung.benutzer(req);
+        pruefeSeite(u, id, null);
+        beobachtung.beobachten(u.id(), id, in.mitUnterseiten());
+        return beobachtung.status(u.id(), id);
+    }
+
+    @DeleteMapping("/seiten/{id}/beobachten")
+    public Map<String, Object> nichtBeobachten(@PathVariable UUID id, HttpServletRequest req) {
+        Benutzer u = Sitzung.benutzer(req);
+        beobachtung.nichtMehrBeobachten(u.id(), id);
+        return beobachtung.status(u.id(), id);
+    }
+
     private SeiteRepo.Seite pruefeSeite(Benutzer u, UUID id, UUID kundeId) {
         var s = seiten.byId(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         zugriff.lesen(u, s.kundeId());
