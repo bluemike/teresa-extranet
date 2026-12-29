@@ -73,7 +73,9 @@ public class SecurityConfig {
                 .logout(l -> l.disable());
         if (cfg.entraAktiv()) {
             EntraAnmeldung handler = entra.getObject();
+            // Eigene Anmeldeseite (React unter /login), sonst erzeugt Spring eine Standardseite
             http.oauth2Login(o -> o
+                    .loginPage("/login")
                     .authorizationEndpoint(e -> e.authorizationRequestResolver(mitLoginHint(repo)))
                     .successHandler(handler)
                     .failureHandler(handler));
